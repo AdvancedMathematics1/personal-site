@@ -1,0 +1,765 @@
+/* =========================================
+   1. 基础重置与变量
+   ========================================= */
+
+/* 全局盒模型重置：让 padding 和 border 计入元素宽高 */
+* {
+  box-sizing: border-box
+}
+
+/* 开启页面平滑滚动：点击锚点时平滑滚动 */
+html {
+  scroll-behavior: smooth
+}
+
+/* 定义全局 CSS 变量：用于暗色主题默认值 */
+:root {
+  --ink: #f3f0e7;              /* 主文字色：偏暖白色 */
+  --dim: rgba(243, 240, 231, .58); /* 次要文字色：半透明暖白 */
+  --line: rgba(255, 255, 255, .2); /* 分割线颜色：半透明白 */
+  --bg: #090909;               /* 页面背景色：近黑色 */
+  --pad: clamp(18px, 3.6vw, 54px) /* 页面左右内边距：随视口自适应 */
+}
+
+/* 亮色主题变量覆盖：当 body 添加 .light 类时生效 */
+body.light {
+  --ink: #181817;              /* 主文字色：近黑色 */
+  --dim: #85837e;              /* 次要文字色：灰褐色 */
+  --line: rgba(0, 0, 0, .13);  /* 分割线颜色：淡黑色 */
+  --bg: #f6f5f1              /* 页面背景色：暖白色 */
+}
+
+/* 页面主体基础样式 */
+body {
+  margin: 0;                   /* 清除默认外边距 */
+  background: var(--bg);       /* 使用主题背景色 */
+  color: var(--ink);           /* 使用主题主文字色 */
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; /* 中文字体栈 */
+  -webkit-font-smoothing: antialiased /* WebKit 字体抗锯齿，让文字更细腻 */
+}
+
+/* 链接基础样式：继承父级颜色并去掉下划线 */
+a {
+  color: inherit;              /* 链接颜色继承父级 */
+  text-decoration: none         /* 去掉链接下划线 */
+}
+
+/* 图片基础样式：块级显示并限制最大宽度 */
+img {
+  display: block;              /* 图片块级显示，避免行内空隙 */
+  max-width: 100%              /* 图片最大不超过容器宽度 */
+}
+
+/* 文本选中样式：选中文字时使用金色背景 */
+::selection {
+  background: #c8a06b;         /* 选中背景：金色 */
+  color: #16110b              /* 选中文字：深棕色 */
+}
+
+/* 键盘聚焦可见样式：提升无障碍体验 */
+:focus-visible {
+  outline: 1px solid currentColor; /* 使用当前文字色描边 */
+  outline-offset: 4px          /* 描边与元素之间留 4px 间距 */
+}
+
+/* =========================================
+   2. Header 导航
+   ========================================= */
+
+/* 顶部导航容器：绝对定位覆盖在 Hero 上方 */
+.top {
+  position: absolute;          /* 绝对定位 */
+  z-index: 6;                  /* 层级高于轮播图内容 */
+  inset: 0 0 auto;             /* 上、右、左为 0，底部自动 */
+  display: grid;               /* 使用网格布局 */
+  grid-template-columns: 1fr auto 1fr; /* 左中右三列：左占位、导航居中、右占位 */
+  align-items: center;         /* 垂直居中 */
+  gap: 24px;                   /* 网格间距 */
+  padding: 22px var(--pad)     /* 上下内边距 22px，左右使用全局变量 */
+}
+
+/* 亮色主题下顶部导航：固定定位并添加毛玻璃背景 */
+body.light .top {
+  position: fixed;             /* 固定定位 */
+  background: rgba(246, 245, 241, .86); /* 半透明暖白背景 */
+  border-bottom: 1px solid var(--line); /* 底部分割线 */
+  -webkit-backdrop-filter: blur(14px); /* WebKit 毛玻璃模糊 */
+  backdrop-filter: blur(14px)  /* 标准毛玻璃模糊 */
+}
+
+/* 姓名/品牌文字链接样式 */
+.xingming {
+  color: #000000;              /* 文字颜色：黑色 */
+  text-decoration: none;       /* 去掉下划线 */
+  font-size: 16px;             /* 字号 16px */
+  font-weight: 500;            /* 中等字重 */
+  letter-spacing: 4px;         /* 字间距 4px */
+  display: flex;               /* 弹性布局 */
+  align-items: center;         /* 垂直居中 */
+  justify-content: center;     /* 水平居中 */
+  height: 100%;                /* 高度撑满父级 */
+}
+
+/* 姓名/品牌文字悬停状态 */
+.xingming:hover {
+  color: #d1b594;              /* 悬停时变为浅金色 */
+  transition: color 0.3s ease; /* 颜色过渡动画 */
+}
+
+/* Logo 图片样式 */
+.logo img {
+  width: 100%;                 /* 宽度撑满 */
+  height: 100%;                /* 高度撑满 */
+  object-fit: contain          /* 保持比例完整显示 */
+}
+
+/* 当 Logo 容器内包含图片时：去掉边框并保持完全不透明 */
+.logo:has(img) {
+  border: 0;                   /* 去掉边框 */
+  opacity: 1                   /* 保持不透明 */
+}
+
+/* 导航链接容器 */
+nav {
+  display: flex;               /* 弹性布局 */
+  justify-self: center;        /* 在网格中水平居中 */
+  gap: clamp(17px, 2.7vw, 42px) /* 导航项间距：随视口自适应 */
+}
+
+/* 导航链接基础样式 */
+nav a {
+  position: relative;          /* 相对定位，用于伪元素下划线 */
+  padding: 6px 0;              /* 上下内边距 6px */
+  color: var(--dim);           /* 使用次要文字色 */
+  font-size: 12px;             /* 字号 12px */
+  letter-spacing: .13em;       /* 字间距 */
+  white-space: nowrap;         /* 不换行 */
+  transition: color .25s       /* 颜色过渡 */
+}
+
+/* 导航链接下划线伪元素 */
+nav a::after {
+  content: "";                 /* 生成空内容 */
+  position: absolute;          /* 绝对定位 */
+  left: 50%;                   /* 左对齐到中心 */
+  bottom: 0;                   /* 贴底 */
+  width: 0;                    /* 初始宽度为 0 */
+  height: 1px;                 /* 高度 1px */
+  background: currentColor;    /* 背景色跟随文字色 */
+  transform: translateX(-50%); /* 水平居中 */
+  transition: width .3s        /* 宽度过渡动画 */
+}
+
+/* 导航链接悬停或当前页状态 */
+nav a:hover,
+nav a[aria-current="page"] {
+  color: var(--ink)            /* 使用主文字色 */
+}
+
+/* 当前页导航链接的下划线宽度 */
+nav a[aria-current="page"]::after {
+  width: 16px                  /* 显示 16px 宽的下划线 */
+}
+
+/* 顶部右侧占位元素：用于网格布局平衡 */
+.top-space {
+  display: block               /* 块级显示 */
+}
+
+/* =========================================
+   3. Hero 轮播图核心样式
+   ========================================= */
+
+/* Hero 区域：全屏高度轮播容器 */
+.hero {
+  position: relative;          /* 相对定位，作为内部绝对定位元素的参照 */
+  height: 100svh;              /* 使用小视口高度，移动端更稳定 */
+  min-height: 620px;           /* 最小高度 620px */
+  overflow: hidden;            /* 隐藏溢出内容 */
+  background: #080808;         /* 深色背景 */
+  isolation: isolate          /* 创建独立层叠上下文 */
+}
+
+/* 轮播轨道视口容器 */
+.reel {
+  position: absolute;          /* 绝对定位铺满 Hero */
+  inset: 0;                    /* 上右下左均为 0 */
+  overflow: hidden             /* 隐藏溢出内容 */
+}
+
+/* 轨道动画 */
+.track {
+  display: flex;               /* 弹性横向排列 */
+  align-items: center;         /* 垂直居中 */
+  width: max-content;          /* 宽度由内容决定 */
+  height: 100%;                /* 高度撑满 */
+  animation: roll 25s linear infinite; /* 无限匀速滚动动画，周期 25 秒 */
+}
+
+/* 鼠标悬浮强制不暂停 */
+.track:hover {
+  animation-play-state: running !important; /* 悬停时仍保持运行 */
+}
+
+/* 图片容器：严格保持 16:10 比例 */
+.slide {
+  position: relative;          /* 相对定位，作为内部图片参照 */
+  flex: none;                  /* 不伸缩 */
+  width: 100vw;                /* 每个滑块宽度为视口宽度 */
+  aspect-ratio: 16/10;         /* 宽高比 16:10 */
+  overflow: hidden;            /* 隐藏溢出 */
+  color: #fff                 /* 默认文字白色 */
+}
+
+/* 图片填充模式 */
+.slide img {
+  position: absolute;          /* 绝对定位铺满滑块 */
+  inset: 0;                    /* 上右下左均为 0 */
+  z-index: 0;                  /* 位于最底层 */
+  width: 100%;                 /* 宽度撑满 */
+  height: 100%;                /* 高度撑满 */
+  object-fit: cover            /* 图片裁切填充，保持比例 */
+}
+
+/* 当有 img 时隐藏原本的数字/装饰 */
+.slide:has(img)::before,
+.slide:has(img)::after {
+  display: none                /* 有图片时隐藏伪元素装饰 */
+}
+
+/* 装饰背景（如果没有img时生效）：左侧大数字 */
+.slide::before {
+  content: attr(data-i);       /* 内容取 data-i 属性值 */
+  position: absolute;          /* 绝对定位 */
+  left: 3.5vw;                 /* 距左 3.5vw */
+  bottom: 2.2vw;               /* 距底 2.2vw */
+  font: 800 19vw/.8 "Arial Narrow", Arial, sans-serif; /* 粗体大数字字体 */
+  letter-spacing: -.07em;      /* 负字间距 */
+  color: rgba(255, 255, 255, .1) /* 半透明白色 */
+}
+
+/* 装饰背景（如果没有img时生效）：右上角比例文字 */
+.slide::after {
+  content: "16 : 10";          /* 显示比例文字 */
+  position: absolute;          /* 绝对定位 */
+  top: 3.6vw;                  /* 距顶 3.6vw */
+  right: 3.6vw;                /* 距右 3.6vw */
+  font: 9px/1 ui-monospace, monospace; /* 等宽小字体 */
+  letter-spacing: .24em;       /* 字间距 */
+  color: rgba(255, 255, 255, .52) /* 半透明白色 */
+}
+
+/* 备用背景色：第 4n+1 个滑块使用暖棕渐变 */
+.slide:nth-child(4n+1) {
+  background: radial-gradient(circle at 68% 24%, rgba(255, 234, 185, .72), transparent 32%), repeating-linear-gradient(90deg, transparent 0 7.8%, rgba(0, 0, 0, .12) 7.8% 8.6%), linear-gradient(120deg, #241209, #7a411d 44%, #d2a066 72%, #1a0c07);
+}
+
+/* 备用背景色：第 4n+2 个滑块使用墨绿渐变 */
+.slide:nth-child(4n+2) {
+  background: radial-gradient(circle at 34% 20%, rgba(238, 224, 177, .5), transparent 30%), repeating-linear-gradient(90deg, transparent 0 8.6%, rgba(0, 0, 0, .12) 8.6% 9.4%), linear-gradient(125deg, #121b18, #355044 48%, #bda67a 76%, #0c1210);
+}
+
+/* 备用背景色：第 4n+3 个滑块使用红棕渐变 */
+.slide:nth-child(4n+3) {
+  background: radial-gradient(circle at 72% 18%, rgba(255, 225, 170, .65), transparent 34%), repeating-linear-gradient(90deg, transparent 0 7.2%, rgba(0, 0, 0, .13) 7.2% 8%), linear-gradient(120deg, #2d0b08, #852e20 48%, #e0a260 76%, #170706);
+}
+
+/* 备用背景色：第 4n 个滑块使用灰紫渐变 */
+.slide:nth-child(4n) {
+  background: radial-gradient(circle at 58% 22%, rgba(225, 223, 205, .5), transparent 34%), repeating-linear-gradient(90deg, transparent 0 8.2%, rgba(0, 0, 0, .12) 8.2% 9%), linear-gradient(125deg, #171821, #4c3c3e 50%, #d3b693 78%, #0d0c0f);
+}
+
+/* 动画定义：轨道向左移动自身宽度的 50%，配合重复内容实现无缝滚动 */
+@keyframes roll {
+  to {
+    transform: translate3d(-50%, 0, 0) /* 向左平移 50% */
+  }
+}
+
+/* 遮罩与文案：覆盖在轮播图上的渐变遮罩 */
+.veil {
+  position: absolute;          /* 绝对定位铺满 */
+  inset: 0;                    /* 上右下左均为 0 */
+  z-index: 2;                  /* 位于图片之上、文案之下 */
+  pointer-events: none;        /* 不拦截鼠标事件 */
+  background: linear-gradient(180deg, rgba(0, 0, 0, .55), transparent 32%, rgba(0, 0, 0, .12) 64%, rgba(0, 0, 0, .68)), radial-gradient(ellipse at center, rgba(255, 213, 151, .11), transparent 58%) /* 上下暗、中间亮的渐变遮罩 */
+}
+
+/* Hero 文案容器：居中显示标题和副标题 */
+.hero-copy {
+  position: absolute;          /* 绝对定位铺满 */
+  inset: 0;                    /* 上右下左均为 0 */
+  z-index: 3;                  /* 位于遮罩之上 */
+  display: flex;               /* 弹性布局 */
+  flex-direction: column;      /* 纵向排列 */
+  align-items: center;         /* 水平居中 */
+  justify-content: center;     /* 垂直居中 */
+  padding: 100px 20px 60px;    /* 上 100、左右 20、下 60 内边距 */
+  text-align: center;          /* 文本居中 */
+  pointer-events: none         /* 不拦截鼠标事件 */
+}
+
+/* Hero 小标题/眉题样式 */
+.hero-copy .eyebrow {
+  margin: 0;                   /* 去掉外边距 */
+  color: rgba(255, 255, 255, .58); /* 半透明白色 */
+  font: 9px/1 ui-monospace, monospace; /* 等宽小字体 */
+  letter-spacing: .34em       /* 较大字间距 */
+}
+
+/* Hero 主标题样式 */
+.hero h1 {
+  margin: 18px 0 15px;         /* 上下外边距 */
+  font-family: "STKaiti", "KaiTi", "Songti SC", serif; /* 楷体/宋体字体栈 */
+  font-size: clamp(40px, 5.2vw, 72px); /* 字号随视口自适应 */
+  font-weight: 400;            /* 常规字重 */
+  letter-spacing: .14em;       /* 字间距 */
+  line-height: 1;              /* 行高 1 */
+  text-shadow: 0 6px 40px rgba(0, 0, 0, .52) /* 文字阴影，增强可读性 */
+}
+
+/* Hero 副标题样式 */
+.hero .sub {
+  margin: 0;                   /* 去掉外边距 */
+  color: rgba(255, 255, 255, .7); /* 半透明白色 */
+  font-size: 10px;             /* 字号 10px */
+  letter-spacing: .42em       /* 大字号间距 */
+}
+
+/* Hero 底部信息栏 */
+.hero-foot {
+  position: absolute;          /* 绝对定位 */
+  z-index: 4;                  /* 位于文案层之上 */
+  right: var(--pad);           /* 右侧使用全局内边距 */
+  bottom: 25px;                /* 距底 25px */
+  left: var(--pad);            /* 左侧使用全局内边距 */
+  display: flex;               /* 弹性布局 */
+  align-items: center;         /* 垂直居中 */
+  gap: 14px;                   /* 子项间距 */
+  color: rgba(255, 255, 255, .44); /* 半透明白色 */
+  font: 8px/1 ui-monospace, monospace; /* 等宽小字体 */
+  letter-spacing: .16em        /* 字间距 */
+}
+
+/* Hero 底部信息栏中的分隔线 */
+.hero-foot i {
+  flex: 1;                     /* 自动占满剩余空间 */
+  height: 1px;                 /* 高度 1px */
+  background: rgba(255, 255, 255, .18) /* 半透明白色线条 */
+}
+
+/* =========================================
+   4. 内页与其他模块 (保留原样)
+   ========================================= */
+
+/* 内页主容器：限制最大宽度并居中 */
+.page {
+  width: min(1600px, 100%);    /* 宽度最大 1600px，不超过视口 */
+  margin: auto;                /* 水平居中 */
+  padding: 140px var(--pad) 86px /* 上 140、左右全局内边距、下 86 */
+}
+
+/* 内页页头：标题与计数左右分布 */
+.page-head {
+  display: flex;               /* 弹性布局 */
+  align-items: flex-end;       /* 底部对齐 */
+  justify-content: space-between; /* 两端对齐 */
+  gap: 20px;                   /* 间距 */
+  margin-bottom: 34px;         /* 下外边距 */
+  padding-bottom: 24px;        /* 下内边距 */
+  border-bottom: 1px solid var(--line) /* 底部分割线 */
+}
+
+/* 页头小标签/引导文字 */
+.kicker {
+  margin: 0 0 10px;            /* 下外边距 10px */
+  color: var(--dim);           /* 次要文字色 */
+  font: 9px/1 ui-monospace, monospace; /* 等宽小字体 */
+  letter-spacing: .22em        /* 字间距 */
+}
+
+/* 页头主标题 */
+.page-head h1 {
+  margin: 0;                   /* 去掉外边距 */
+  font-size: clamp(38px, 6vw, 66px); /* 字号自适应 */
+  font-weight: 500;            /* 中等字重 */
+  line-height: .95;            /* 紧凑行高 */
+  letter-spacing: -.04em      /* 负字间距 */
+}
+
+/* 数量/计数文字 */
+.count {
+  margin: 0 0 4px;             /* 下外边距 4px */
+  color: var(--dim);           /* 次要文字色 */
+  font: 9px/1 ui-monospace, monospace; /* 等宽小字体 */
+  letter-spacing: .18em        /* 字间距 */
+}
+
+/* 通用网格布局：三列 */
+.grid {
+  display: grid;               /* 网格布局 */
+  grid-template-columns: repeat(3, 1fr); /* 三列等宽 */
+  gap: 30px 22px              /* 行间距 30px，列间距 22px */
+}
+
+/* 卡片单元 */
+.c {
+  min-width: 0;                /* 允许在网格中收缩 */
+  margin: 0                    /* 去掉外边距 */
+}
+
+/* 卡片媒体容器：默认 4:3 比例和渐变背景 */
+.c i {
+  position: relative;          /* 相对定位 */
+  display: block;              /* 块级显示 */
+  aspect-ratio: 4/3;           /* 宽高比 4:3 */
+  overflow: hidden;            /* 隐藏溢出 */
+  background: linear-gradient(135deg, hsl(var(--h), 44%, 84%), hsl(var(--h), 37%, 66%) 58%, hsl(calc(var(--h) + 22), 30%, 51%)); /* 使用色相变量生成渐变背景 */
+  transition: transform .45s cubic-bezier(.22, 1, .36, 1), filter .3s /* 变换和滤镜过渡 */
+}
+
+/* 视频类卡片媒体容器：改为 16:10 比例 */
+.videos .c i {
+  aspect-ratio: 16/10          /* 宽高比 16:10 */
+}
+
+/* 卡片内视频样式 */
+.c i video{
+  width:100%;                  /* 宽度撑满 */
+  height:100%;                 /* 高度撑满 */
+  object-fit: cover;           /* 裁切填充 */
+  display: block;              /* 消除视频底部的默认留白间隙 */
+}
+
+/* 当 .c i 里面包含了 img 图片时，去掉原本的渐变背景色 */
+.c i:has(img) {
+  background: none;            /* 移除渐变背景 */
+}
+
+/* 可选优化：让图片在盒子内居中并裁切得更好看 */
+.c i img {
+  width: 100%;                 /* 宽度撑满 */
+  height: 100%;                /* 高度撑满 */
+  object-fit: cover;           /* 裁切填充 */
+  display: block;              /* 消除图片底部的默认留白间隙 */
+  transition: transform .45s cubic-bezier(.22, 1, .36, 1); /* 让图片跟着父级动画更平滑 */
+}
+
+/* 卡片悬停状态：父级媒体容器变暗并轻微放大 */
+.c:hover i {
+  filter: brightness(.93);     /* 降低亮度 */
+  transform: scale(1.012)      /* 轻微放大 */
+}
+
+/* 卡片内图片再次声明填充方式：确保图片铺满 */
+.c i img {
+  width: 100%;                 /* 宽度撑满 */
+  height: 100%;                /* 高度撑满 */
+  object-fit: cover           /* 裁切填充 */
+}
+
+/* 为不同卡片设置不同色相变量 --h，用于默认渐变背景 */
+.c:nth-child(8n+1) i {
+  --h: 350;                    /* 第 1 类卡片色相 */
+}
+
+/* 第 2 类卡片色相 */
+.c:nth-child(8n+2) i {
+  --h: 42;                     /* 偏黄色相 */
+}
+
+/* 第 3 类卡片色相 */
+.c:nth-child(8n+3) i {
+  --h: 192;                    /* 青蓝色相 */
+}
+
+/* 第 4 类卡片色相 */
+.c:nth-child(8n+4) i {
+  --h: 218;                    /* 蓝色相 */
+}
+
+/* 第 5 类卡片色相 */
+.c:nth-child(8n+5) i {
+  --h: 18;                     /* 橙红色相 */
+}
+
+/* 第 6 类卡片色相 */
+.c:nth-child(8n+6) i {
+  --h: 152;                    /* 绿色相 */
+}
+
+/* 第 7 类卡片色相 */
+.c:nth-child(8n+7) i {
+  --h: 282;                    /* 紫色相 */
+}
+
+/* 第 8 类卡片色相 */
+.c:nth-child(8n) i {
+  --h: 326;                    /* 粉紫色相 */
+}
+
+/* 卡片说明文字容器 */
+.c figcaption {
+  margin-top: 10px             /* 上外边距 10px */
+}
+
+/* 卡片标题行 */
+.c b {
+  display: flex;               /* 弹性布局 */
+  align-items: center;         /* 垂直居中 */
+  gap: 7px;                    /* 子项间距 7px */
+  font-size: 14px;             /* 字号 14px */
+  font-weight: 600;            /* 半粗字重 */
+  line-height: 1.25           /* 行高 1.25 */
+}
+
+/* 卡片标题前的装饰图标 */
+.c b::before {
+  content: "";                 /* 生成空内容 */
+  flex: none;                  /* 不伸缩 */
+  width: 13px;                 /* 宽 13px */
+  height: 9px;                 /* 高 9px */
+  border: 1.5px solid currentColor; /* 使用当前文字色描边 */
+  border-radius: 1px;          /* 轻微圆角 */
+  background: radial-gradient(circle at 55% 50%, currentColor 0 1.8px, transparent 2.2px) /* 内部圆点装饰 */
+}
+
+/* 卡片标题旁的标签/备注 */
+.c em {
+  margin-left: 2px;            /* 左外边距 2px */
+  padding: 1px 4px;            /* 内边距 */
+  border: 1px solid var(--line); /* 使用主题分割线颜色 */
+  border-radius: 2px;          /* 小圆角 */
+  color: var(--dim);           /* 次要文字色 */
+  font: 9px/1.2 ui-monospace, monospace; /* 等宽小字体 */
+  font-style: normal;          /* 取消斜体 */
+  font-weight: 400             /* 常规字重 */
+}
+
+/* 卡片说明小字 */
+.c small {
+  display: block;              /* 块级显示 */
+  margin-top: 7px;             /* 上外边距 7px */
+  color: var(--dim);           /* 次要文字色 */
+  font-size: 11px;             /* 字号 11px */
+  line-height: 1.5;            /* 行高 1.5 */
+  letter-spacing: .02em       /* 轻微字间距 */
+}
+
+/* 地点页面网格：两列布局 */
+.places .grid {
+  grid-template-columns: repeat(2, 1fr); /* 两列等宽 */
+  gap: 34px 24px              /* 行间距 34px，列间距 24px */
+}
+
+/* 地点页面媒体容器比例：16:10 */
+.places .c i {
+  aspect-ratio: 16/10          /* 宽高比 16:10 */
+}
+
+/* 联系页主容器：全屏居中 */
+.contact-main {
+  display: grid;               /* 网格布局 */
+  min-height: 100svh;          /* 最小高度为小视口高度 */
+  place-items: center;         /* 子项水平垂直居中 */
+  padding: 120px var(--pad) 60px /* 上 120、左右全局内边距、下 60 */
+}
+
+/* 联系页内容槽：固定比例容器 */
+.contact-slot {
+  width: min(1000px, 86vw);    /* 宽度最大 1000px，且不超过 86vw */
+  aspect-ratio: 16/10;         /* 宽高比 16:10 */
+  background: radial-gradient(circle at 70% 22%, rgba(255, 255, 255, .55), transparent 36%), linear-gradient(135deg, #ebe6dc, #d0c5b2 58%, #b3a287); /* 默认渐变背景 */
+  box-shadow: 0 24px 80px rgba(50, 40, 26, .12); /* 柔和阴影 */
+  overflow: hidden             /* 隐藏溢出 */
+}
+
+/* 联系页槽内图片 */
+.contact-slot img {
+  width: 100%;                 /* 宽度撑满 */
+  height: 100%;                /* 高度撑满 */
+  object-fit: cover            /* 裁切填充 */
+}
+
+/* 联系页槽内有图片时：去掉背景和阴影 */
+.contact-slot:has(img) {
+  background: none;            /* 移除背景 */
+  box-shadow: none             /* 移除阴影 */
+}
+
+/* 首页居中logo的样式 */
+.hero-full-image {
+  display: block;              /* 块级显示 */
+  margin: 0 auto;              /* 水平居中 */
+  max-width: 20%;              /* 最大宽度为父级 20% */
+  height: auto;                /* 高度自动，保持比例 */
+}
+
+/* =========================================
+   5. 响应式与无障碍
+   ========================================= */
+
+/* 屏幕宽度不超过 900px 时的响应式样式 */
+@media(max-width:900px) {
+  /* 通用网格改为两列 */
+  .grid {
+    grid-template-columns: repeat(2, 1fr); /* 两列等宽 */
+    gap: 26px 16px              /* 行间距 26px，列间距 16px */
+  }
+
+  /* 地点页面网格改为单列 */
+  .places .grid {
+    grid-template-columns: 1fr  /* 单列 */
+  }
+}
+
+/* 屏幕宽度不超过 760px 时的移动端样式 */
+@media(max-width:760px) {
+  /* 顶部导航改为弹性换行布局 */
+  .top {
+    display: flex;              /* 弹性布局 */
+    flex-wrap: wrap;            /* 允许换行 */
+    gap: 9px 18px;              /* 行间距 9px，列间距 18px */
+    padding: 14px 18px          /* 内边距 */
+  }
+
+  /* 移动端 Logo 尺寸 */
+  .logo {
+    width: 88px;                /* 宽 88px */
+    height: 23px                /* 高 23px */
+  }
+
+  /* 移动端导航容器 */
+  nav {
+    order: 3;                   /* 排列到第三位 */
+    width: 100%;                /* 宽度撑满 */
+    justify-content: flex-start; /* 左对齐 */
+    gap: 20px;                  /* 导航项间距 */
+    overflow-x: auto;           /* 横向可滚动 */
+    padding-bottom: 2px;        /* 底部内边距 */
+    scrollbar-width: none       /* Firefox 隐藏滚动条 */
+  }
+
+  /* WebKit 浏览器隐藏导航滚动条 */
+  nav::-webkit-scrollbar {
+    display: none               /* 隐藏滚动条 */
+  }
+
+  /* 移动端导航链接字号 */
+  nav a {
+    font-size: 11px             /* 字号 11px */
+  }
+
+  /* 移动端隐藏顶部占位元素 */
+  .top-space {
+    display: none               /* 不显示 */
+  }
+
+  /* 移动端内页内边距 */
+  .page {
+    padding: 118px 18px 60px    /* 上 118、左右 18、下 60 */
+  }
+
+  /* 移动端页头对齐方式 */
+  .page-head {
+    align-items: flex-start;    /* 顶部对齐 */
+    margin-bottom: 24px         /* 下外边距 24px */
+  }
+
+  /* 移动端页头标题字号 */
+  .page-head h1 {
+    font-size: 40px             /* 字号 40px */
+  }
+
+  /* 移动端 Hero 最小高度 */
+  .hero {
+    min-height: 600px           /* 最小高度 600px */
+  }
+
+  /* 移动端调整轮播图尺寸 */
+  .slide {
+    width: 100vw;               /* 宽度为视口宽度 */
+    height: 100%;               /* 高度撑满 */
+    aspect-ratio: auto;         /* 取消固定比例 */
+  }
+
+  /* 移动端 Hero 文案上内边距 */
+  .hero-copy {
+    padding-top: 150px          /* 上内边距 150px */
+  }
+
+  /* 移动端 Hero 主标题 */
+  .hero h1 {
+    font-size: 46px;            /* 字号 46px */
+    letter-spacing: .09em       /* 字间距 */
+  }
+
+  /* 移动端 Hero 副标题 */
+  .hero .sub {
+    font-size: 8px;             /* 字号 8px */
+    letter-spacing: .28em       /* 字间距 */
+  }
+
+  /* 移动端 Hero 底部信息字号 */
+  .hero-foot {
+    font-size: 7px              /* 字号 7px */
+  }
+
+  /* 移动端联系页主容器上内边距 */
+  .contact-main {
+    padding-top: 110px          /* 上内边距 110px */
+  }
+
+  /* 移动端联系页内容槽尺寸 */
+  .contact-slot {
+    width: 90vw;                /* 宽度 90vw */
+    aspect-ratio: 4/3           /* 宽高比 4:3 */
+  }
+}
+
+/* 屏幕宽度不超过 520px 时的超小屏样式 */
+@media(max-width:520px) {
+  /* 通用网格改为单列 */
+  .grid {
+    grid-template-columns: 1fr  /* 单列 */
+  }
+
+  /* 卡片标题字号 */
+  .c b {
+    font-size: 13px             /* 字号 13px */
+  }
+
+  /* 卡片说明小字字号 */
+  .c small {
+    font-size: 10.5px           /* 字号 10.5px */
+  }
+
+  /* Hero 主标题字号 */
+  .hero h1 {
+    font-size: 40px             /* 字号 40px */
+  }
+
+  /* Hero 眉题字号和字间距 */
+  .hero-copy .eyebrow {
+    font-size: 7px;             /* 字号 7px */
+    letter-spacing: .24em       /* 字间距 */
+  }
+
+  /* 无图片时滑块装饰数字字号 */
+  .slide::before {
+    font-size: 28vw             /* 字号 28vw */
+  }
+}
+
+/* 当用户系统开启“减少动态效果”时，停止滚动 */
+@media (prefers-reduced-motion: reduce) {
+  /* 关闭轨道滚动动画 */
+  .track {
+    animation: none;            /* 不使用动画 */
+  }
+
+  /* 关闭平滑滚动 */
+  html {
+    scroll-behavior: auto;      /* 使用默认立即滚动 */
+  }
+}
